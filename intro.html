@@ -257,10 +257,6 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   .gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Work Sans",sans-serif}
   .gauge .num b{font-size:46px;font-weight:800;line-height:1;color:var(--ink)}
   .gauge .num span{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
-  /* #toEmailBtn now sits mid-screen (right below the gauge) instead of pinned to the bottom via
-     .spacer -- override .cta's 140px bottom margin (meant for a screen-bottom button) down to
-     normal spacing before the verdict/title/diag text that now follows it. */
-  #toEmailBtn{margin-bottom:18px}
   .verdict-pill{display:inline-flex;align-items:center;gap:6px;font-family:"Work Sans",sans-serif;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;margin:14px 0 4px}
   .score-title{font-family:"Work Sans",sans-serif;font-weight:800;font-size:19px;margin:4px 0 20px;line-height:1.3}
   .drag-list{width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
@@ -499,35 +495,19 @@ window.addEventListener('load', function () {
     </div>
   </section>
 
-  <!-- ============ SCREEN 4: SCORE REVEAL ============ -->
-  <section class="screen" id="s-score">
-    <div class="score-wrap">
-      <div class="gauge">
-        <svg viewBox="0 0 120 120">
-          <circle class="track" cx="60" cy="60" r="50"></circle>
-          <circle class="fill" id="gaugeFill" cx="60" cy="60" r="50" stroke-dasharray="0 314"></circle>
-        </svg>
-        <div class="num"><b id="scoreNum">0</b><span>out of 100</span></div>
-      </div>
-      <!-- moved right below the score 2026-11-27 (Erez): was pinned to the bottom via .spacer,
-           so it fell below the fold on mobile. Rest of the text now sits below it instead. -->
-      <button class="cta" id="toEmailBtn">Unlock my breakdown + $100M playbook <span>&#8594;</span></button>
-      <div class="verdict-pill" id="verdictPill">&nbsp;</div>
-      <div class="score-title" id="scoreTitle">&nbsp;</div>
-      <div class="drag-list" id="dragList"></div>
-      <div class="blur-note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Your full breakdown + 3-step fix plan is next &mdash; enter your email to unlock it</div>
-    </div>
-  </section>
-
-  <!-- ============ SCREEN 5: EMAIL ============ -->
+  <!-- ============ SCREEN 4: EMAIL (moved ahead of the score reveal 2026-11-29, Tomer/Erez -- gate
+       the rank behind email capture instead of giving it away free first. The score reveal is no
+       longer its own screen either: it's now merged into s-ready below, the "schedule with the
+       CEO" screen, so the rank and the booking CTA show together. See s-ready's comment and
+       runEval()/renderScore()'s new call site in the script for the rest of this change. ============ -->
   <section class="screen" id="s-email">
     <h2 class="q">Get your <span class="hl">$100M Practice Playbook</span> + 3-step plan</h2>
-    <p class="qsub">Your personalized plan to bring your Financial Health Score to 100 &mdash; where should we send it?</p>
+    <p class="qsub">Enter your email and we'll calculate your Financial Health Score and a plan to bring it to 100.</p>
     <label class="label" for="email">Email</label>
     <input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@practice.com" />
     <div class="err" id="email-err">Please enter a valid email.</div>
     <div class="spacer"></div>
-    <button class="cta" id="email-continue">Send my breakdown <span>&#8594;</span></button>
+    <button class="cta" id="email-continue">Continue <span>&#8594;</span></button>
     <div class="foot"><i></i>Takes 10 seconds &middot; no spam</div>
   </section>
 
@@ -560,14 +540,32 @@ window.addEventListener('load', function () {
   <!-- ============ SCREEN: CEO READY (added 2026-11-27, Erez) -- shows availability + a CTA
        before the actual calendar, instead of mixing that content into the booking screen itself.
        Reuses the .bk-top/.bk-h1/.bk-sub/.spw* classes that used to live on s-book before it was
-       stripped down to just the calendar earlier this session. ============ -->
+       stripped down to just the calendar earlier this session.
+       Merged 2026-11-29 (Tomer/Erez): the full score reveal (gauge/verdict/title/drag-list, same
+       markup that used to be s-score, shown free right after q3) now renders HERE instead, via
+       renderScore() -- the rank and the "schedule with the CEO" content are mixed into one screen.
+       Replaces the old one-line "Your Financial Health Score: --/100" gift-score recap, which only
+       ever showed a bare number with no gauge/verdict/breakdown. ============ -->
   <section class="screen" id="s-ready">
     <div class="bk-top"><img class="logo-c" src="assets/logo-192x60.webp" width="192" height="60" alt="Lucid" loading="lazy" /></div>
     <h1 class="bk-h1">You're a strong fit.</h1>
+    <div class="score-wrap">
+      <div class="gauge">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="50"></circle>
+          <circle class="fill" id="gaugeFill" cx="60" cy="60" r="50" stroke-dasharray="0 314"></circle>
+        </svg>
+        <div class="num"><b id="scoreNum">0</b><span>out of 100</span></div>
+      </div>
+      <div class="verdict-pill" id="verdictPill">&nbsp;</div>
+      <div class="score-title" id="scoreTitle">&nbsp;</div>
+      <div class="drag-list" id="dragList"></div>
+    </div>
     <p class="bk-sub">Book a free call.</p>
-    <!-- Added 2026-11-27 (Erez): recap the score + show an explicit eligibility checklist
-         (what they qualify for), instead of a prose gift blurb or a bare CEO-availability card.
-         Dropped the "15-minute" time reference per Erez -- don't commit to a duration here. -->
+    <!-- Added 2026-11-27 (Erez): explicit eligibility checklist (what they qualify for), instead of
+         a prose gift blurb or a bare CEO-availability card. Dropped the "15-minute" time reference
+         per Erez -- don't commit to a duration here. The score line itself moved up into the gauge
+         above 2026-11-29, so this card is just the checklist now. -->
     <div class="gift-card">
       <div class="gift-card-label">You're eligible for:</div>
       <ul class="elig-list">
@@ -575,7 +573,6 @@ window.addEventListener('load', function () {
         <li><span class="elig-check">&#10003;</span> The $100M Practice Playbook</li>
         <li><span class="elig-check">&#10003;</span> Your personalized 3-step plan</li>
       </ul>
-      <div class="gift-score">Your Financial Health Score: <b id="readyScoreNum">--</b><span>/100</span></div>
     </div>
     <div class="spw">
       <div class="spw-left">
@@ -613,23 +610,30 @@ window.addEventListener('load', function () {
   if (window.__intro) return;
   var FUNNEL_ID='9001', FUNNEL_NAME='email-hero-native', GA4_ID='G-C7R39B4QSW';
   var ENDPOINT='https://zellify-ingest.49-13-173-94.sslip.io/events', KEY='Hk2qD9M1DpgyTQSKnEkrG9IECCTcqba3SgFrym3RzYs';
-  var SLUG={q1:'q1',q2:'q2',q3:'q3',evaluating:'score-calc',score:'score',email:'email',phone:'phone',ready:'meeting-ready',book:'book'};
+  var SLUG={q1:'q1',q2:'q2',q3:'q3',email:'email',phone:'phone',evaluating:'score-calc',ready:'meeting-ready',book:'book'};
   // Redesigned 2026-11-26 (get.lucid.now only): Financial Clarity Score quiz replaces the old
-  // email-first/service/situation front-of-funnel. Updated again 2026-11-27 (Erez): the
-  // "evaluating" loading screen moved from pre-booking to right after q3 (now reads as
-  // "crunching the score", page_slug 'score-calc' -- renamed from 'meeting-ready' since its
-  // meaning changed), and a new screen (s-ready, page_slug 'meeting-ready' -- the slug's original
-  // meaning, now correctly describing THIS screen) was added right before booking to show the
-  // CEO's availability + a "Book my consultation" CTA. Real click-through order is now
-  // q1 -> q2 -> q3 -> evaluating(score-calc) -> score -> email -> phone -> ready(meeting-ready) ->
-  // book (s-book, the live Google Calendar embed + its 8s-dwell booked_heuristic_fired tracking,
-  // is UNCHANGED from before).
-  // 'q1'/'q2'/'q3'/'score'/'score-calc'/'meeting-ready' are new-or-renamed page_slug values, not
-  // new event names (no change needed on the Zellify/Meta/GA4 side per the parity rule above) but,
-  // like 'phone' before them, aren't yet in the shared cross-funnel PAGE_ORDER (same caveat already
-  // flagged for this funnel's broken deepest_page ranking -- see docs/marketing-traffic-flow.md
-  // section 9).
-  var ORDER=['q1','q2','q3','evaluating','score','email','phone','ready','book'];
+  // email-first/service/situation front-of-funnel. Updated 2026-11-27 (Erez): the "evaluating"
+  // loading screen moved from pre-booking to right after q3 ("crunching the score", page_slug
+  // 'score-calc'), and a new screen (s-ready, page_slug 'meeting-ready') was added right before
+  // booking to show the CEO's availability + a "Book my consultation" CTA.
+  // Reordered again 2026-11-29 (Tomer/Erez), two changes, same root cause (fb-funnel-stage-audit
+  // found the old score-then-email order converted Email page view 1 -> click 1 -> completed 0 over
+  // a live Black-Friday-weekend window -- the score was already fully visible for free by the time
+  // email was asked for, killing the incentive to hand one over): (1) email now fires immediately
+  // after q3, BEFORE the score is computed or shown at all (was q3 -> evaluating -> score -> email).
+  // (2) the score reveal is no longer its own screen -- 'score' is no longer a page_slug. The
+  // evaluating/"crunching the score" loading screen moved again, from right after q3 to right after
+  // phone, and its renderScore() call now populates the gauge/verdict/drag-list markup that lives
+  // INSIDE s-ready (merged there, alongside the CEO-scheduling content) instead of a standalone
+  // s-score screen. Real click-through order is now
+  // q1 -> q2 -> q3 -> email -> phone -> evaluating(score-calc) -> ready(meeting-ready, rank shown
+  // here) -> book (s-book, the live Google Calendar embed + its 8s-dwell booked_heuristic_fired
+  // tracking, UNCHANGED from before).
+  // 'q1'/'q2'/'q3'/'score-calc'/'meeting-ready' are page_slug values, not new event names (no change
+  // needed on the Zellify/Meta/GA4 side per the parity rule above) but, like 'phone' before them,
+  // aren't yet in the shared cross-funnel PAGE_ORDER (same caveat already flagged for this funnel's
+  // broken deepest_page ranking -- see docs/marketing-traffic-flow.md section 9).
+  var ORDER=['q1','q2','q3','email','phone','evaluating','ready','book'];
   var ps=new URLSearchParams(location.search||'');
   var OFF=ps.has('tracking_off')||ps.get('test')==='1';
   var I={off:OFF}; window.__intro=I;
@@ -831,8 +835,8 @@ window.addEventListener('load', function () {
   // so there's URL-level visibility into where a visitor is, AND the browser back button steps
   // backward through the funnel instead of immediately leaving the page. 'evaluating' is excluded
   // on purpose -- it's a ~1-2s transient loading screen, not a destination worth a history entry.
-  var STEP_TO_ID = {q1:'s-q1', q2:'s-q2', q3:'s-q3', score:'s-score', email:'s-email', phone:'s-phone', ready:'s-ready', book:'s-book'};
-  var NAVIGABLE_STEP = {q1:1, q2:1, q3:1, score:1, email:1, phone:1, ready:1, book:1};
+  var STEP_TO_ID = {q1:'s-q1', q2:'s-q2', q3:'s-q3', email:'s-email', phone:'s-phone', ready:'s-ready', book:'s-book'};
+  var NAVIGABLE_STEP = {q1:1, q2:1, q3:1, email:1, phone:1, ready:1, book:1};
   var historyStarted = false;
 
   function show(id, step, fromHistory){
@@ -861,11 +865,11 @@ window.addEventListener('load', function () {
   });
 
   // ---- quiz progress bar + step label (shared header, hidden once s-eval/s-book take over in show()) ----
-  var QUIZ_PROGRESS = {q1:14, q2:40, q3:65, score:90, email:95, phone:98};
+  var QUIZ_PROGRESS = {q1:14, q2:40, q3:65, email:90, phone:98};
   var QUIZ_STEP_TEXT = {
     q1:'Question 1 of 3 \u00b7 then your score', q2:'Question 2 of 3 \u00b7 then your score',
-    q3:'Question 3 of 3 \u00b7 last one!', score:'Your score is ready',
-    email:'Almost there', phone:'Last step'
+    q3:'Question 3 of 3 \u00b7 last one!', email:'Almost there \u2014 enter your email for your score',
+    phone:'Last step'
   };
   function setQuizProgress(step){
     var bar = document.getElementById('quiz-bar'), label = document.getElementById('quiz-step-label');
@@ -897,9 +901,11 @@ window.addEventListener('load', function () {
   }
   bindQuiz('opts-q1', 'q1', 's-q2', 'q2');
   bindQuiz('opts-q2', 'q2', 's-q3', 'q3');
-  // q3 doesn't use bindQuiz's immediate-transition pattern: moved 2026-11-27 (Erez) so the
-  // "evaluating" loading screen plays right after q3, before the score reveals, instead of
-  // right before booking -- see runEval()/preloadCalendar() below.
+  // q3 doesn't use bindQuiz's immediate-transition pattern because it needs the answerPts/quizPicks
+  // bookkeeping below (lets q3 be re-answered via the back button without double-counting score).
+  // 2026-11-29 (Tomer/Erez): q3 now goes straight to email, BEFORE the "evaluating"/score-calc
+  // loading screen and the score reveal -- both moved to after phone, see submitPhone() below --
+  // so the rank is gated behind email capture instead of being computed and shown here for free.
   document.getElementById('opts-q3').querySelectorAll('.opt').forEach(function(btn){
     btn.addEventListener('click', function(){
       var pts = parseInt(btn.getAttribute('data-pts'), 10) || 0;
@@ -909,11 +915,8 @@ window.addEventListener('load', function () {
       quizPicks.push({tag:k, pts:pts, step:'q3'});
       answers.q3 = k;
       track('z:answer', { step: 'q3', value: k, label: label });
-      runEval(function(){
-        renderScore();
-        setQuizProgress('score');
-        show('s-score', 'score');
-      });
+      setQuizProgress('email');
+      show('s-email', 'email');
     });
   });
 
@@ -984,8 +987,6 @@ window.addEventListener('load', function () {
     setInterval(function(){ go((i+1) % n); }, 4500);
   });
 
-  document.getElementById('toEmailBtn').addEventListener('click', function(){ setQuizProgress('email'); show('s-email','email'); });
-
   var emailInput = document.getElementById('email');
   var emailErr = document.getElementById('email-err');
   try { var preEmail = new URLSearchParams(qs).get('email'); if (preEmail) emailInput.value = preEmail; } catch(e){}
@@ -1010,17 +1011,24 @@ window.addEventListener('load', function () {
     phoneErr.style.display='none';
     answers.phone = v;
     track('z:answer', { step:'phone', value:v, label:v });
-    var readyScoreEl = document.getElementById('readyScoreNum');
-    if (readyScoreEl) readyScoreEl.textContent = finalScore;
-    show('s-ready', 'ready');
+    // 2026-11-29 (Tomer/Erez): the score-calc/"evaluating" step and renderScore() now run HERE,
+    // after phone, instead of right after q3 -- renderScore() populates the gauge/verdict/drag-list
+    // markup that lives inside s-ready itself (merged with the CEO-scheduling content), so the rank
+    // and the booking CTA show together on one screen.
+    runEval(function(){
+      renderScore();
+      setQuizProgress('ready');
+      show('s-ready', 'ready');
+    });
   }
   document.getElementById('phone-continue').addEventListener('click', submitPhone);
   phoneInput.addEventListener('keydown', function(e){ if(e.key==='Enter') submitPhone(); });
   document.getElementById('toBookBtn').addEventListener('click', gotoBook);
 
-  // Preloads the Google Calendar iframe in the background as early as possible (now at q3,
-  // instead of right before booking) so it's already warm by the time the visitor reaches
-  // s-book -- guarded by dataset.preloaded so it only ever fires once.
+  // Preloads the Google Calendar iframe in the background as early as possible (fires from
+  // runEval(), now called after phone per the 2026-11-29 reorder -- was after q3 before that) so
+  // it's already warm by the time the visitor reaches s-book -- guarded by dataset.preloaded so it
+  // only ever fires once.
   function preloadCalendar(){
     var f = document.getElementById('gcal');
     if (!f || f.dataset.preloaded) return;
@@ -1049,7 +1057,7 @@ window.addEventListener('load', function () {
   }
 
   function gotoBook(){
-    preloadCalendar(); // no-op fallback if q3's runEval already warmed it up
+    preloadCalendar(); // no-op fallback if submitPhone's runEval already warmed it up
     show('s-book','book');
     track('z:calendar_view', {});
     setTimeout(function(){ track('z:booked_heuristic_fired', {}); }, 8000);
