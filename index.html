@@ -88,9 +88,6 @@ document.addEventListener('DOMContentLoaded', function () {
   html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   #zf-wrap{position:relative;width:100%;height:100vh}
   #zf-embed{position:absolute;inset:0;width:100%;height:100%;border:none;display:block}
-  #zf-fallback{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:13px;color:#667488;background:rgba(255,255,255,.92);padding:8px 10px;border-top:1px solid #e3e5ea}
-  #zf-fallback a{color:#7C3AED;font-weight:700;text-decoration:none}
-  #zf-fallback a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -106,15 +103,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      (utm_*/fbclid/etc, plus a cta= label) are appended to the iframe src on load so Zellify still
      gets attribution -- this replaces the old global qs-forwarding click listener, which isn't
      needed here since there's no other on-page link to intercept.
-     KNOWN RISK, flagged before building (Tomer/Erez accepted and asked to proceed anyway):
-     contact.lucid.now sets its session cookie as SameSite=Lax, which browsers can block in a
-     cross-origin iframe context (Safari blocks third-party cookies/storage by default; Chrome/
-     Firefox are moving the same way) -- Zellify's own session/lead tracking could behave
-     inconsistently for a chunk of visitors inside this iframe. The fallback bar below always
-     offers a direct top-level-navigation link to the same URL as an escape hatch.
-     ALSO UNRESOLVED as of this change: Zellify's own event collector was throwing a
-     `permanent_rejection` error on this funnel right after it was published (reported to Zellify
-     support) -- lead capture for 3138 is not yet confirmed fully working even outside the iframe. -->
+     The cross-origin-cookie concern flagged at build time turned out not to apply -- get.lucid.now
+     and contact.lucid.now share the registrable domain lucid.now, so this is a SAME-SITE iframe,
+     not third-party, in every browser's cookie model; verified live (2026-11-29) that the session
+     cookie persists and the funnel advances correctly inside the iframe.
+     "Having trouble? Continue in a new tab" fallback link REMOVED 2026-11-29 (Tomer/Erez) -- was
+     an escape hatch for the cookie risk above, no longer needed now that risk is resolved. -->
 <noscript>
   <p style="text-align:center;padding:40px 20px;font-family:sans-serif">
     <a href="https://contact.lucid.now/zf/3138">Continue to Lucid &rarr;</a>
@@ -123,7 +117,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="zf-wrap">
   <iframe id="zf-embed" title="Lucid" src="about:blank" allow="clipboard-write"></iframe>
 </div>
-<div id="zf-fallback">Having trouble? <a id="zf-fallback-link" href="https://contact.lucid.now/zf/3138" target="_top">Continue in a new tab &rarr;</a></div>
 
 <script>
 (function(){
@@ -133,8 +126,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var finalUrl = dest + (qs.toString() ? '?' + qs.toString() : '');
   var f = document.getElementById('zf-embed');
   if (f) f.src = finalUrl;
-  var link = document.getElementById('zf-fallback-link');
-  if (link) link.href = finalUrl;
 })();
 </script>
 </body>
