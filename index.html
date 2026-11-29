@@ -96,13 +96,15 @@ document.addEventListener('DOMContentLoaded', function () {
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-<!-- 2026-11-29 (Tomer/Erez): homepage now embeds the Zellify funnel (3138) inline via iframe
-     instead of the previous full marketing page -- old content backed up byte-identical at
-     home-old.html (unlinked, same rollback pattern as intro-old.html), same precedent as the
-     2026-11-26 /intro redesign (docs/marketing-traffic-flow.md item 20/21). Query params
-     (utm_*/fbclid/etc, plus a cta= label) are appended to the iframe src on load so Zellify still
-     gets attribution -- this replaces the old global qs-forwarding click listener, which isn't
-     needed here since there's no other on-page link to intercept.
+<!-- 2026-11-29 (Tomer/Erez): homepage embeds a Zellify funnel inline via iframe instead of the
+     previous full marketing page -- old content backed up byte-identical at home-old.html
+     (unlinked, same rollback pattern as intro-old.html), same precedent as the 2026-11-26 /intro
+     redesign (docs/marketing-traffic-flow.md item 20/21). Dest swapped zf/3138 -> zc/382 same day
+     (3138's permanent_rejection ingest bug, item 23). Every URL query param is forwarded verbatim
+     (utm_*/fbclid/gclid/etc, plus a cta= label), plus Meta's own _fbc/_fbp cookie values (built
+     from fbclid if _fbc cookie isn't set yet) and document.referrer, so Zellify gets full
+     attribution -- this replaces the old global qs-forwarding click listener, which isn't needed
+     here since there's no other on-page link to intercept.
      The cross-origin-cookie concern flagged at build time turned out not to apply -- get.lucid.now
      and contact.lucid.now share the registrable domain lucid.now, so this is a SAME-SITE iframe,
      not third-party, in every browser's cookie model; verified live (2026-11-29) that the session
@@ -111,7 +113,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      an escape hatch for the cookie risk above, no longer needed now that risk is resolved. -->
 <noscript>
   <p style="text-align:center;padding:40px 20px;font-family:sans-serif">
-    <a href="https://contact.lucid.now/zf/3138">Continue to Lucid &rarr;</a>
+    <a href="https://contact.lucid.now/zc/382">Continue to Lucid &rarr;</a>
   </p>
 </noscript>
 <div id="zf-wrap">
@@ -120,9 +122,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script>
 (function(){
-  var dest = 'https://contact.lucid.now/zf/3138';
+  function cookie(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
+  var dest = 'https://contact.lucid.now/zc/382';
   var qs = new URLSearchParams(location.search);
   if (!qs.has('cta')) qs.set('cta', 'HomepageIframe');
+  var fbclid = qs.get('fbclid') || '';
+  var fbc = cookie('_fbc') || (fbclid ? ('fb.1.' + Date.now() + '.' + fbclid) : '');
+  var fbp = cookie('_fbp') || '';
+  if (fbc && !qs.has('fbc')) qs.set('fbc', fbc);
+  if (fbp && !qs.has('fbp')) qs.set('fbp', fbp);
+  if (document.referrer && !qs.has('referrer')) qs.set('referrer', document.referrer.slice(0, 500));
   var finalUrl = dest + (qs.toString() ? '?' + qs.toString() : '');
   var f = document.getElementById('zf-embed');
   if (f) f.src = finalUrl;
