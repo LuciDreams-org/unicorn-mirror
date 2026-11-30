@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/zellify-dest.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- LUCID-EARLY-TRACKING:START v1 (2026-11-18) - same early coverage as www.lucid.now (no blind spot for fast bounces):
@@ -108,14 +109,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      cookie persists and the funnel advances correctly inside the iframe.
      "Having trouble? Continue in a new tab" fallback link REMOVED 2026-11-29 (Tomer/Erez) -- was
      an escape hatch for the cookie risk above, no longer needed now that risk is resolved.
-     2026-11-30: dest moved zc/382 -> zf/2982. zc/382 ALSO resolves to funnel 3138, so the earlier
-     swap never actually moved traffic off the broken funnel -- confirmed live (Erez) 0 of 8 real
-     FB-ad visitors who reached zf/3138/welcome produced any ingest event. Funnel 2982 is a
-     known-working funnel (verified 2026-11-18, still in zellify-ingest's allowlist). Revert once
-     Zellify confirms 3138's event_ingest permanent_rejection bug is fixed. Asana 1221036829978075. -->
+     2026-11-30: briefly moved dest zc/382 -> zf/2982 (old funnel) as an interim mitigation, then
+     reverted same day (Tomer/Erez): 3138's ingest pipeline itself checks out fine (allowlisted,
+     accepts events with 0 rejections in live logs) -- the real still-open gap is that real
+     FB-in-app-browser ad-click traffic never sends the ingest request at all, root cause
+     unconfirmed. Back on zc/382/3138 (the actual intended design) pending that root-cause. Dest
+     now reads window.ZELLIFY_DEST from the shared /zellify-dest.js (one file controls every
+     page's Zellify link going forward). Asana 1221036829978075. -->
 <noscript>
   <p style="text-align:center;padding:40px 20px;font-family:sans-serif">
-    <a href="https://contact.lucid.now/zf/2982">Continue to Lucid &rarr;</a>
+    <a href="https://contact.lucid.now/zc/382">Continue to Lucid &rarr;</a>
   </p>
 </noscript>
 <div id="zf-wrap">
@@ -125,7 +128,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 (function(){
   function cookie(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
-  var dest = 'https://contact.lucid.now/zf/2982';
+  var dest = window.ZELLIFY_DEST || 'https://contact.lucid.now/zc/382';
   var qs = new URLSearchParams(location.search);
   if (!qs.has('cta')) qs.set('cta', 'HomepageIframe');
   var fbclid = qs.get('fbclid') || '';

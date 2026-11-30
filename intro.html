@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="/zellify-dest.js"></script>
 <!-- LUCID-EARLY-TRACKING:START v1 (2026-11-18) - same early coverage as the rest of get.lucid.now:
      GA4 + Google Ads gtag stubs queue immediately, gtag.js loads on browser idle (max 1s); Meta pixel init + PageView direct in the head. -->
 <script>
@@ -451,16 +452,17 @@ window.addEventListener('load', function () {
      needed). Same UTM/fbclid/fbc/fbp/referrer forwarding as the homepage; cta defaults to
      'IntroIframe' (vs homepage's 'HomepageIframe') so the two can be told apart downstream.
      GTM noscript + the deferred Reddit/Hotjar pixels above are untouched.
-     2026-11-30 (same day, later): dest moved zc/382 -> zf/2982. zc/382 resolves to funnel 3138,
-     which has a Zellify-side event_ingest permanent_rejection bug (reported to Zellify support
-     2026-11-29, never confirmed fixed) -- confirmed live (Erez) that 0 of 8 real FB-ad visitors
-     who reached contact.lucid.now/zf/3138/welcome produced any ingest event. Funnel 2982 is a
-     known-working funnel (verified 2026-11-18, still in zellify-ingest's WRITE_KEYS/KNOWN_FUNNELS
-     allowlist). Revert to zc/382 only once Zellify confirms 3138's bug is fixed. Asana
-     1221036829978075. -->
+     2026-11-30: briefly moved dest zc/382 -> zf/2982 (old funnel) as an interim mitigation while
+     chasing a suspected Zellify-side event_ingest bug on 3138 -- reverted same day (Tomer/Erez):
+     3138's own ingest pipeline checks out fine (allowlisted, accepts events when they arrive,
+     0 rejections in live logs); the real still-open gap is that real FB-in-app-browser ad-click
+     traffic specifically never sends the ingest request at all, root cause unconfirmed. Back on
+     zc/382/3138 (Erez's actual intended design) pending that root-cause. Dest now reads
+     window.ZELLIFY_DEST from the shared /zellify-dest.js (one file controls every page's Zellify
+     link going forward, instead of a per-page sed pass). Asana 1221036829978075. -->
 <noscript>
   <p style="text-align:center;padding:40px 20px;font-family:sans-serif">
-    <a href="https://contact.lucid.now/zf/2982">Continue to Lucid &rarr;</a>
+    <a href="https://contact.lucid.now/zc/382">Continue to Lucid &rarr;</a>
   </p>
 </noscript>
 <style>
@@ -475,7 +477,7 @@ window.addEventListener('load', function () {
 <script>
 (function(){
   function cookie(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
-  var dest = 'https://contact.lucid.now/zf/2982';
+  var dest = window.ZELLIFY_DEST || 'https://contact.lucid.now/zc/382';
   var qs = new URLSearchParams(location.search);
   if (!qs.has('cta')) qs.set('cta', 'IntroIframe');
   var fbclid = qs.get('fbclid') || '';
