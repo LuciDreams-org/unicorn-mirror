@@ -44,9 +44,6 @@ gtag('config', 'AW-17424075651');
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/></noscript>
 <!-- LUCID-EARLY-TRACKING:END -->
 
-<!-- RB2B visitor identification (added 2026-11-25) -->
-<script>!function(key) {if (window.reb2b) return;window.reb2b = {loaded: true};var s = document.createElement("script");s.async = true;s.src = "https://ddwl4m2hdecbv.cloudfront.net/b/" + key + "/" + key + ".js.gz";document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.getElementsByTagName("script")[0]);}("QO92DH7VXQN7");</script>
-
 <!-- Google Tag Manager: deferred load+3s, same pattern as www.lucid.now -->
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -71,7 +68,20 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <link rel="icon" href="https://www.lucid.now/assets/img/logo-mark.webp" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400..800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<!-- Load non-blocking (2026-11-27, PageSpeed): this stylesheet was render-blocking, costing ~700ms
+     of "element render delay" on the LCP text element (q1's H2) per PageSpeed Insights -- the
+     headline couldn't paint until this CSS downloaded. media="print" + onload swap is the standard
+     non-blocking pattern.
+     Round 2 (PageSpeed): switched &display=swap -> &display=optional. swap still measured worse on
+     LCP after round 1 -- under throttled conditions, the late webfont-swap repaint itself was
+     being counted as the LCP timestamp (862ms "element render delay" in the breakdown, but a 6.0s
+     reported LCP), confirmed via lcp-breakdown-insight. optional shows the fallback font immediately
+     and simply keeps it if the webfont isn't ready almost instantly -- no later swap repaint to
+     inflate LCP, at the cost of the custom font sometimes not applying on a very slow first load
+     (acceptable tradeoff on a conversion funnel: speed over brand-font purity on a cold/slow load). -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400..800&family=Sora:wght@600;700;800&display=optional" />
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400..800&family=Sora:wght@600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400..800&family=Sora:wght@600;700;800&display=optional" rel="stylesheet" /></noscript>
 <!-- PostHog (same project as www.lucid.now) -->
 <script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
 <script>
@@ -89,7 +99,8 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   :root{
     --bg:#f3f4f6; --card:#ffffff; --ink:#171a2e; --muted:#6b7280;
     --purple1:#8B5CF6; --purple2:#7C3AED; --ring:#e6e8ee;
-    --green-bg:#eaf6ef; --green-br:#cfe9d8; --green-tx:#1f9d57; --gold:#f5a623;
+    --green-bg:#eaf6ef; --green-br:#cfe9d8; --green-tx:#0f6e34; --gold:#a66a00;
+    --amber:#7a4e0a; --amber-bg:#fdf3e2; --red:#a8331f; --red-bg:#fbe9e6;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{background:var(--bg);color:var(--ink);font-family:"Lato",system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -135,19 +146,23 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   .cta:active{transform:translateY(1px)}
 
   .kicker{text-align:center;font-family:"Work Sans",sans-serif;font-weight:700;font-size:13px;letter-spacing:1.6px;color:#4b5563;margin:4px 0 14px}
-  .kicker-logo{display:block;height:28px;margin:2px auto 16px}
+  .kicker-logo{display:block;height:28px;width:auto;margin:2px auto 16px}
   .bar{height:7px;background:#e3e5ea;border-radius:99px;overflow:hidden;margin-bottom:26px}
   .bar>i{display:block;height:100%;background:linear-gradient(90deg,#6d5efc,#8B5CF6);border-radius:99px;transition:width .5s ease}
   .q{font-family:"Work Sans",sans-serif;font-weight:800;font-size:27px;line-height:1.2;color:var(--ink);margin-bottom:10px}
   .q .hl{color:#7C3AED}
   .qsub{font-size:16px;line-height:1.45;color:#8b92a0;margin-bottom:22px}
   .opts{display:flex;flex-direction:column;gap:14px}
-  .opt{width:100%;text-align:left;background:#fff;border:1.5px solid #eceef2;border-radius:18px;padding:22px 22px;font-family:"Work Sans",sans-serif;font-weight:700;font-size:18px;color:#272c3a;cursor:pointer;box-shadow:0 6px 16px rgba(30,25,70,.05);transition:transform .12s,border-color .12s,box-shadow .12s}
+  .opt{width:100%;text-align:left;background:#fff;border:3px solid #ddd2fa;border-radius:18px;padding:22px 20px;font-family:"Work Sans",sans-serif;font-weight:700;font-size:18px;color:#272c3a;cursor:pointer;box-shadow:0 8px 18px rgba(30,25,70,.08);display:flex;align-items:center;justify-content:space-between;gap:14px;transition:transform .12s,border-color .12s,box-shadow .12s}
+  /* Rendered via ::after, not a DOM span, so it's never part of the button's textContent --
+     avoids polluting the tracked answer label (both the explicit z:answer call AND the separate
+     generic capture-phase click tracker read textContent directly). */
+  .opt::after{content:"\2192";flex:none;color:var(--purple2);font-weight:800;font-size:20px;line-height:1}
   .opt:hover{border-color:#cdbcff}
   .opt:active,.opt.sel{transform:scale(.99);border-color:#8B5CF6;box-shadow:0 0 0 3px rgba(139,92,246,.16)}
 
   .center{align-items:center;justify-content:center;text-align:center}
-  .logo-top{height:30px;margin:0 auto 10px;display:block}
+  .logo-top{height:30px;width:auto;margin:0 auto 10px;display:block}
   .evalwrap{width:100%;margin-top:6vh}
   .evalwrap h2{font-size:28px;font-weight:800;margin-bottom:10px}
   .evalwrap p{color:var(--muted);font-size:16px;margin-bottom:34px}
@@ -175,6 +190,16 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   .spw-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-bg);color:var(--green-tx);font-weight:700;font-size:11px;padding:5px 9px;border-radius:99px;font-family:"Work Sans",sans-serif;white-space:nowrap;flex:none;margin-top:2px}
   .spw-dot{width:7px;height:7px;border-radius:50%;background:var(--green-tx);display:inline-block}
   @media (max-width:420px){.spw-label{display:none}.spw-badge{font-size:10px;padding:4px 7px}}
+  /* Added 2026-11-27 (Erez): gift/score recap card on s-ready, and the matching teaser badge on q1 */
+  .gift-card{background:#fff;border:1.5px solid #eceef2;border-radius:16px;padding:16px 16px 14px;box-shadow:0 6px 16px rgba(30,25,70,.05);margin-bottom:8px;text-align:left}
+  .gift-card-label{font-family:"Work Sans",sans-serif;font-weight:800;font-size:13px;color:var(--ink);margin-bottom:9px}
+  .elig-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:9px}
+  .elig-list li{display:flex;align-items:center;gap:10px;font-family:"Work Sans",sans-serif;font-size:14px;font-weight:500;color:#2b3040}
+  .elig-check{flex:none;width:17px;height:17px;border-radius:50%;background:#fff;border:1.5px solid var(--purple2);color:var(--purple2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+  .gift-score{font-family:"Work Sans",sans-serif;font-size:13px;font-weight:700;color:var(--muted);border-top:1px solid #eceef2;padding-top:10px}
+  .gift-score b{color:var(--purple2);font-size:16px}
+  .gift-score span{font-weight:600;color:var(--muted)}
+  .gift-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;color:var(--muted);font-weight:700;font-size:12px;font-family:"Work Sans",sans-serif;text-align:center}
   .host{display:flex;align-items:center;gap:12px;margin:20px 0 6px}
   .host img{width:40px;height:40px;border-radius:50%;object-fit:cover}
   .host .n{font-size:18px}
@@ -211,6 +236,67 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
        own calendar embed uses at this same breakpoint (900px wrap, 6px padding) -- avoids the
        widget falling back to its own narrow layout and showing an internal horizontal scrollbar */
     .app:has(#s-book.active){max-width:1000px}
+  }
+
+  /* ---- new /intro front-of-funnel: quiz + score reveal (added 2026-11-26) ---- */
+  .trust-top{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 14px}
+  .trust-top .stars{color:var(--gold);font-size:13px;letter-spacing:1px}
+  .trust-top .ttxt{font-family:"Work Sans",sans-serif;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .hero-title{text-align:center;margin-bottom:8px}
+  .hero-row1{font-family:"Work Sans",sans-serif;font-weight:800;font-size:20px;line-height:1.25;color:var(--ink);letter-spacing:-.01em}
+  .hero-row2{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e4d9fb;color:var(--purple2);font-family:"Work Sans",sans-serif;font-weight:700;font-size:14px;letter-spacing:.01em;line-height:1.3;padding:5px 16px;border-radius:999px;margin-top:7px;box-shadow:0 2px 8px rgba(124,58,237,.08)}
+  .step-label{font-family:"Work Sans",sans-serif;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;margin:-16px 0 20px;min-height:15px}
+  .score-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:4px}
+  .gauge{position:relative;width:188px;height:188px;margin:6px auto 6px}
+  .gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .gauge .track{fill:none;stroke:var(--ring);stroke-width:14}
+  .gauge .fill{fill:none;stroke-width:14;stroke-linecap:round;transition:stroke .4s}
+  .gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Work Sans",sans-serif}
+  .gauge .num b{font-size:46px;font-weight:800;line-height:1;color:var(--ink)}
+  .gauge .num span{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+  .verdict-pill{display:inline-flex;align-items:center;gap:6px;font-family:"Work Sans",sans-serif;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;margin:14px 0 4px}
+  .score-title{font-family:"Work Sans",sans-serif;font-weight:800;font-size:19px;margin:4px 0 20px;line-height:1.3}
+  .drag-list{width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  .drag-item{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #eceef2;border-radius:14px;padding:13px 14px;font-family:"Work Sans",sans-serif;box-shadow:0 4px 12px rgba(30,25,70,.04)}
+  .drag-item .ic{flex:none;width:22px;height:22px;border-radius:7px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .drag-item .tx{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.4}
+  .drag-item .tx small{display:block;font-weight:500;color:var(--muted);margin-top:3px;font-size:13px;line-height:1.4}
+  .blur-note{display:flex;align-items:center;gap:8px;font-family:"Work Sans",sans-serif;font-size:13.5px;color:var(--muted);font-weight:600;margin:2px 0 18px;line-height:1.4}
+  @media (min-width:860px){ .gauge{width:210px;height:210px} .gauge .num b{font-size:50px} }
+
+  /* Short-viewport fix 2026-11-27 (Erez): on a real phone's actual visible height (Facebook's
+     in-app browser chrome eats a lot of it, and small/older phones are shorter to start with),
+     q1/q2/q3's options -- especially q3's third option, the one someone with out-of-date books
+     needs to pick -- were falling below the fold with no visible scroll cue. People couldn't
+     reach/tap their true (worst) answer and landed on a visible-but-better one instead, which is
+     why the Financial Clarity Score kept coming back ~95 regardless of real answers: 95 is only
+     reachable via GOOD answers, never via q3's worst option (confirmed: max with it selected is
+     66). Compacts the quiz header + question + options so all 3 options fit without scrolling on
+     short real-device viewports, without changing anything at normal/tall viewport heights.
+     Scoped to max-width too so it never touches the desktop floating-card layout.
+     MUST stay as the LAST block in this stylesheet: found 2026-11-27 that placing it earlier
+     silently broke half its own overrides (.step-label/.trust-top/.hero-row1/.hero-row2), because
+     their un-conditional base rules happened to be declared LATER in the file -- same specificity,
+     later source order wins regardless of a matching @media condition. Caused a real visible bug
+     (progress bar overlapping the step-label text) that went live before being caught. */
+  @media (max-height:700px) and (max-width:860px){
+    .app{padding-top:8px;padding-bottom:8px}
+    .kicker-logo{height:16px;margin:0 auto 4px}
+    .hero-title{margin-bottom:2px}
+    .hero-row1{font-size:15px}
+    .hero-row2{font-size:11px;padding:2px 9px;margin-top:3px}
+    /* trust line is a nice-to-have, not load-bearing -- drop it here to make room for the
+       now-bigger title, same reasoning as .gift-foot below */
+    .trust-top{display:none}
+    .bar{margin-bottom:8px}
+    .step-label{margin:-5px 0 6px}
+    .q{font-size:19px;margin-bottom:3px}
+    .qsub{margin-bottom:6px}
+    .opts{gap:5px}
+    .opt{padding:8px 12px;font-size:14px}
+    /* the second Playbook mention below the options is a nice-to-have, not load-bearing --
+       drop it on short viewports rather than fight for the vertical space back */
+    .gift-foot{display:none}
   }
 </style>
 <!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
@@ -358,48 +444,75 @@ window.addEventListener('load', function () {
 
 <div class="app">
 
-  <!-- ============ SCREEN 1: EMAIL ============ -->
-  <section class="screen active" id="s-welcome">
-    <div id="seg-head-wrap"></div>
-    <div class="herohead">
-      <img class="herohead-img" src="https://www.lucid.now/assets/img/email-hero-header.png" alt="Lucid" />
+  <!-- ============ SHARED HEADER (hidden once s-eval/s-book take over) ============ -->
+  <div id="quizHeader">
+    <img class="kicker-logo" src="assets/logo-192x60.webp" width="192" height="60" alt="Lucid" />
+    <div class="hero-title">
+      <div class="hero-row1">Get Your Financial Health Score</div>
+      <div class="hero-row2">+ $100M Healthcare Practice Playbook</div>
     </div>
+    <div class="trust-top"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="ttxt">Trusted by 100+ healthcare practices</span></div>
+    <div class="bar"><i id="quiz-bar" style="width:14%"></i></div>
+    <div class="step-label" id="quiz-step-label">Question 1 of 3 &middot; then your score</div>
+  </div>
+
+  <!-- ============ SCREEN 1: Q1 ============ -->
+  <section class="screen active" id="s-q1">
+    <h2 class="q">What's <span class="hl">wrong</span> with your numbers?</h2>
+    <p class="qsub">One tap, no typing.</p>
+    <div class="opts" id="opts-q1" data-step="q1">
+      <button class="opt" data-k="late" data-pts="-18">Our reports always come in late</button>
+      <button class="opt" data-k="inconsistent" data-pts="-26">Numbers never quite add up</button>
+      <button class="opt" data-k="profit" data-pts="-34">I don't actually know what's profitable</button>
+      <button class="opt" data-k="scattered" data-pts="-22">Everything's scattered across spreadsheets</button>
+      <button class="opt" data-k="other" data-pts="-22">Something else</button>
+    </div>
+    <div class="gift-foot"><span>&#10003;</span> Includes: The $100M Healthcare Practice Playbook</div>
+  </section>
+
+  <!-- ============ SCREEN 2: Q2 ============ -->
+  <section class="screen" id="s-q2">
+    <h2 class="q">How many <span class="hl">locations</span> are you running?</h2>
+    <p class="qsub">This changes how fast the fog builds up.</p>
+    <div class="opts" id="opts-q2" data-step="q2">
+      <button class="opt" data-k="loc1" data-pts="14">Just 1</button>
+      <button class="opt" data-k="loc23" data-pts="0">2&ndash;3</button>
+      <button class="opt" data-k="loc4" data-pts="-12">4 or more</button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 3: Q3 ============ -->
+  <section class="screen" id="s-q3">
+    <h2 class="q">How current are your <span class="hl">books, right now?</span></h2>
+    <p class="qsub">Be honest &mdash; this one matters most.</p>
+    <div class="opts" id="opts-q3" data-step="q3">
+      <button class="opt" data-k="current" data-pts="20">Closed and reconciled within 10 days</button>
+      <button class="opt" data-k="behind1" data-pts="-14">1&ndash;2 months behind</button>
+      <button class="opt" data-k="behind2" data-pts="-30">2+ months behind, or honestly not sure</button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 4: EMAIL (moved ahead of the score reveal 2026-11-29, Tomer/Erez -- gate
+       the rank behind email capture instead of giving it away free first. The score reveal is no
+       longer its own screen either: it's now merged into s-ready below, the "schedule with the
+       CEO" screen, so the rank and the booking CTA show together. See s-ready's comment and
+       runEval()/renderScore()'s new call site in the script for the rest of this change. ============ -->
+  <section class="screen" id="s-email">
+    <h2 class="q">Get your <span class="hl">score</span> + $100M Healthcare Practice Playbook</h2>
+    <p class="qsub">Enter your email and we'll calculate your Financial Health Score and a plan to bring it to 100.</p>
     <label class="label" for="email">Email</label>
-    <input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" />
+    <input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@practice.com" />
     <div class="err" id="email-err">Please enter a valid email.</div>
     <div class="spacer"></div>
     <button class="cta" id="email-continue">Continue <span>&#8594;</span></button>
+    <div class="foot"><i></i>Takes 10 seconds &middot; no spam</div>
   </section>
 
-  <!-- ============ SCREEN 2: SERVICE ============ -->
-  <section class="screen" id="s-service">
-    <img class="kicker-logo" src="https://www.lucid.now/assets/lucid-logo.webp" alt="Lucid" />
-    <div class="bar"><i style="width:50%"></i></div>
-    <h2 class="q">What can we <span class="hl">help you with</span>?</h2>
-    <div class="opts" id="opts-service" data-step="service">
-      <button class="opt" data-k="bookkeeping">Bookkeeping</button>
-      <button class="opt" data-k="taxes">Taxes</button>
-      <button class="opt" data-k="rd_credits">R&amp;D Tax Credits</button>
-      <button class="opt" data-k="cfo">CFO Services</button>
-      <button class="opt" data-k="everything">Everything</button>
-      <button class="opt" data-k="not_sure">Something else</button>
-    </div>
-  </section>
-
-  <!-- ============ SCREEN 3: SITUATION (one of 6 versions, set by service answer) ============ -->
-  <section class="screen" id="s-situation">
-    <img class="kicker-logo" src="https://www.lucid.now/assets/lucid-logo.webp" alt="Lucid" />
-    <div class="bar"><i style="width:100%"></i></div>
-    <h2 class="q" id="sit-q"></h2>
-    <p class="qsub" id="sit-sub"></p>
-    <div class="opts" id="opts-situation" data-step="situation"></div>
-  </section>
-
-  <!-- ============ SCREEN 4: PHONE ============ -->
+  <!-- ============ SCREEN 6: PHONE (image swapped for text 2026-11-29, Tomer/Erez -- matches
+       s-email's heading+subcopy pattern instead of the herohead-img banner) ============ -->
   <section class="screen" id="s-phone">
-    <div class="herohead">
-      <img class="herohead-img" src="https://www.lucid.now/assets/img/email-hero-header.png" alt="Lucid" />
-    </div>
+    <h2 class="q">Get your <span class="hl">score</span> &mdash; where should we reach you?</h2>
+    <p class="qsub">Add your number so we can text your Financial Health Score and confirm your free CEO call.</p>
     <label class="label" for="phone">Phone number</label>
     <input class="field" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" />
     <div class="err" id="phone-err">Please enter a valid phone number.</div>
@@ -407,32 +520,60 @@ window.addEventListener('load', function () {
     <button class="cta" id="phone-continue">Finish <span>&#8594;</span></button>
   </section>
 
-  <!-- ============ SCREEN 5: MEETING-READY (evaluating) ============ -->
+  <!-- ============ SCREEN 4: CALCULATING SCORE (moved here from pre-booking 2026-11-27, Erez) ============ -->
   <section class="screen center" id="s-eval">
-    <img class="logo-top" src="https://www.lucid.now/assets/lucid-logo.webp" alt="Lucid" />
+    <img class="logo-top" src="assets/logo-192x60.webp" width="192" height="60" alt="Lucid" loading="lazy" />
     <div class="evalwrap">
-      <h2>Creating your profile</h2>
-      <p>Reviewing your practice and evaluating fit.</p>
+      <h2>Crunching your answers</h2>
+      <p>Calculating your Financial Health Score.</p>
       <div class="evalcard">
-        <div class="row"><b>Evaluating fit</b><span class="pct" id="eval-pct">0%</span></div>
+        <div class="row"><b>Calculating score</b><span class="pct" id="eval-pct">0%</span></div>
         <div class="bar"><i id="eval-bar" style="width:0%"></i></div>
-        <div class="note">Evaluating your answers&hellip;</div>
+        <div class="note">Finalizing your score&hellip;</div>
       </div>
     </div>
   </section>
 
-  <!-- ============ SCREEN 6: BOOK ============ -->
-  <section class="screen" id="s-book">
-    <div class="bk-top"><img class="logo-c" src="https://www.lucid.now/assets/lucid-logo.webp" alt="Lucid" /></div>
+  <!-- ============ SCREEN: CEO READY (added 2026-11-27, Erez) -- shows availability + a CTA
+       before the actual calendar, instead of mixing that content into the booking screen itself.
+       Reuses the .bk-top/.bk-h1/.bk-sub/.spw* classes that used to live on s-book before it was
+       stripped down to just the calendar earlier this session.
+       Merged 2026-11-29 (Tomer/Erez): the full score reveal (gauge/verdict/title/drag-list, same
+       markup that used to be s-score, shown free right after q3) now renders HERE instead, via
+       renderScore() -- the rank and the "schedule with the CEO" content are mixed into one screen.
+       Replaces the old one-line "Your Financial Health Score: --/100" gift-score recap, which only
+       ever showed a bare number with no gauge/verdict/breakdown. ============ -->
+  <section class="screen" id="s-ready">
+    <div class="bk-top"><img class="logo-c" src="assets/logo-192x60.webp" width="192" height="60" alt="Lucid" loading="lazy" /></div>
     <h1 class="bk-h1">You're a strong fit.</h1>
-    <p class="bk-sub">Pick a time below to secure your spot.</p>
-    <div class="focus">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span>
-      <p>Your meeting will focus on <strong id="focus-text">building visibility across books, tax, and reporting</strong>.</p>
+    <div class="score-wrap">
+      <div class="gauge">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="50"></circle>
+          <circle class="fill" id="gaugeFill" cx="60" cy="60" r="50" stroke-dasharray="0 314"></circle>
+        </svg>
+        <div class="num"><b id="scoreNum">0</b><span>out of 100</span></div>
+      </div>
+      <div class="verdict-pill" id="verdictPill">&nbsp;</div>
+      <div class="score-title" id="scoreTitle">&nbsp;</div>
+      <div class="drag-list" id="dragList"></div>
+    </div>
+    <p class="bk-sub">Book a free call.</p>
+    <!-- Added 2026-11-27 (Erez): explicit eligibility checklist (what they qualify for), instead of
+         a prose gift blurb or a bare CEO-availability card. Dropped the "15-minute" time reference
+         per Erez -- don't commit to a duration here. The score line itself moved up into the gauge
+         above 2026-11-29, so this card is just the checklist now. -->
+    <div class="gift-card">
+      <div class="gift-card-label">You're eligible for:</div>
+      <ul class="elig-list">
+        <li><span class="elig-check">&#10003;</span> A free call with Lucid's CEO</li>
+        <li><span class="elig-check">&#10003;</span> The $100M Healthcare Practice Playbook</li>
+        <li><span class="elig-check">&#10003;</span> Your personalized 3-step plan</li>
+      </ul>
     </div>
     <div class="spw">
       <div class="spw-left">
-        <img class="spw-avatar" src="https://www.lucid.now/assets/img/erez-profile.jpg" alt="" />
+        <img class="spw-avatar" src="https://www.lucid.now/assets/img/erez-profile.jpg" alt="" loading="lazy" />
         <div class="spw-text">
           <div class="spw-label">You'll be speaking with</div>
           <div class="spw-name">Erez Lankri <span class="spw-role">&middot; CEO, Lucid</span></div>
@@ -440,6 +581,14 @@ window.addEventListener('load', function () {
       </div>
       <span class="spw-badge"><i class="spw-dot"></i>Available this week</span>
     </div>
+    <div class="spacer"></div>
+    <button class="cta" id="toBookBtn">Book my consultation <span>&#8594;</span></button>
+  </section>
+
+  <!-- ============ SCREEN 6: BOOK ============ -->
+  <!-- Stripped to just the calendar 2026-11-27 (Erez): dropped the logo/headline/subtitle,
+       "meeting will focus on X" line, and "speaking with Erez" card -- just the loader + iframe. -->
+  <section class="screen" id="s-book">
     <div class="bk-loader" id="bk-loader" role="status" aria-label="Loading available times"><i></i><span class="bk-loadtxt">Loading your available times&hellip;</span></div>
     <div class="calwrap">
       <iframe id="gcal" title="Select an appointment time" src="about:blank" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3UtR10qOKHKVsKGZ0KHoHals6kJncyOATW6yWoPu2_aCXCTZYW1J5UrDKORQ64XkFlpqNxNg3Z?gv=true"></iframe>
@@ -458,13 +607,30 @@ window.addEventListener('load', function () {
   if (window.__intro) return;
   var FUNNEL_ID='9001', FUNNEL_NAME='email-hero-native', GA4_ID='G-C7R39B4QSW';
   var ENDPOINT='https://zellify-ingest.49-13-173-94.sslip.io/events', KEY='Hk2qD9M1DpgyTQSKnEkrG9IECCTcqba3SgFrym3RzYs';
-  var SLUG={service:'service',situation:'situation',phone:'phone',welcome:'email',evaluating:'meeting-ready',book:'book'};
-  // Reordered 2026-11-24 (get.lucid.now only): email-first test, entity_type question removed
-  // entirely, phone question added before eval. Real click-through order is now
-  // welcome(email) -> service -> situation -> phone -> evaluating -> book. Note: 'phone' isn't in the
-  // shared cross-funnel PAGE_ORDER (same caveat already flagged for this funnel's broken deepest_page
-  // ranking -- see docs/marketing-traffic-flow.md section 9).
-  var ORDER=['welcome','service','situation','phone','evaluating','book'];
+  var SLUG={q1:'q1',q2:'q2',q3:'q3',email:'email',phone:'phone',evaluating:'score-calc',ready:'meeting-ready',book:'book'};
+  // Redesigned 2026-11-26 (get.lucid.now only): Financial Clarity Score quiz replaces the old
+  // email-first/service/situation front-of-funnel. Updated 2026-11-27 (Erez): the "evaluating"
+  // loading screen moved from pre-booking to right after q3 ("crunching the score", page_slug
+  // 'score-calc'), and a new screen (s-ready, page_slug 'meeting-ready') was added right before
+  // booking to show the CEO's availability + a "Book my consultation" CTA.
+  // Reordered again 2026-11-29 (Tomer/Erez), two changes, same root cause (fb-funnel-stage-audit
+  // found the old score-then-email order converted Email page view 1 -> click 1 -> completed 0 over
+  // a live Black-Friday-weekend window -- the score was already fully visible for free by the time
+  // email was asked for, killing the incentive to hand one over): (1) email now fires immediately
+  // after q3, BEFORE the score is computed or shown at all (was q3 -> evaluating -> score -> email).
+  // (2) the score reveal is no longer its own screen -- 'score' is no longer a page_slug. The
+  // evaluating/"crunching the score" loading screen moved again, from right after q3 to right after
+  // phone, and its renderScore() call now populates the gauge/verdict/drag-list markup that lives
+  // INSIDE s-ready (merged there, alongside the CEO-scheduling content) instead of a standalone
+  // s-score screen. Real click-through order is now
+  // q1 -> q2 -> q3 -> email -> phone -> evaluating(score-calc) -> ready(meeting-ready, rank shown
+  // here) -> book (s-book, the live Google Calendar embed + its 8s-dwell booked_heuristic_fired
+  // tracking, UNCHANGED from before).
+  // 'q1'/'q2'/'q3'/'score-calc'/'meeting-ready' are page_slug values, not new event names (no change
+  // needed on the Zellify/Meta/GA4 side per the parity rule above) but, like 'phone' before them,
+  // aren't yet in the shared cross-funnel PAGE_ORDER (same caveat already flagged for this funnel's
+  // broken deepest_page ranking -- see docs/marketing-traffic-flow.md section 9).
+  var ORDER=['q1','q2','q3','email','phone','evaluating','ready','book'];
   var ps=new URLSearchParams(location.search||'');
   var OFF=ps.has('tracking_off')||ps.get('test')==='1';
   var I={off:OFF}; window.__intro=I;
@@ -509,17 +675,17 @@ window.addEventListener('load', function () {
     var e={schema_version:1,contract_version:2,event_id:uuid(),event_type:type,occurred_at:now(),funnel_id:FUNNEL_ID,website_id:FUNNEL_ID,
       page_slug:SLUG[curStep]||curStep,url:L.href.slice(0,1000),url_path:L.pathname,url_query:(L.search||'').slice(0,800),
       visitor_id:visitorId,visit_id:visitId,visit_number:visitNo,is_returning_visitor:returning||visitNo>1,first_seen_at:firstSeen,
-      attribution_schema_version:3,referrer:entryReferrer,entry_page:'email',landing_url:L.href.slice(0,1000),
+      attribution_schema_version:3,referrer:entryReferrer,entry_page:'q1',landing_url:L.href.slice(0,1000),
       entry_url_path:L.pathname,entry_url_query:(L.search||'').slice(0,800),entry_url_params_json:JSON.stringify(params),
       url_params:params,fbp:cookie('_fbp')||fb.fbp||'',fbc:cookie('_fbc')||fbcBuilt||fb.fbc||'',cta:params.cta||'',
-      first_touch_landing_url:fb.landing||'',first_touch_entry_referrer:fb.referrer||'',first_touch_entry_page:'email',first_touch_entry_at:fb.at||'',
+      first_touch_landing_url:fb.landing||'',first_touch_entry_referrer:fb.referrer||'',first_touch_entry_page:'q1',first_touch_entry_at:fb.at||'',
       first_touch_entry_url_params_json:JSON.stringify(fp),first_touch_cta:fp.cta||'',
       site:L.hostname,funnel_variant:FUNNEL_NAME};
     CLICKIDS.concat(UTMS).forEach(function(k){e[k]=params[k]||'';e['first_touch_'+k]=fp[k]||'';});
     for(var k in d) e[k]=d[k];
     if(email){ e.email=email; e.data={email:email}; }
     var a=answersRef||{};
-    var ans={entry_source:'native'}; ['service','situation','phone'].forEach(function(k){ if(a[k]){e[k]=a[k];ans[k]=a[k];} }); if(email) ans.email=email;
+    var ans={entry_source:'native'}; ['q1','q2','q3','phone'].forEach(function(k){ if(a[k]){e[k]=a[k];ans[k]=a[k];} }); if(email) ans.email=email;
     e.answers=ans;
     if(extra) for(var x in extra) e[x]=extra[x];
     if(e.element_tag!==undefined){ e.data=Object.assign(e.data||{},{cta_label:e.cta_label,cta_href:e.cta_href,element_tag:e.element_tag,element_id:e.element_id,element_name:e.element_name,element_type:e.element_type,element_role:e.element_role}); }
@@ -633,28 +799,25 @@ window.addEventListener('load', function () {
   var qs = location.search || '';
   var answers = {};
 
-  var SITUATIONS = {
-    bookkeeping: { title:'How are you handling <span class="hl">bookkeeping</span> today?', sub:"",
-      opts:[['Spreadsheets, mostly me','myself'],['An outside firm handles it','outside_firm'],['An in-house bookkeeper','in_house'],["We're behind, it needs cleanup",'behind']] },
-    taxes: { title:'What\'s your current <span class="hl">tax situation</span>?', sub:"",
-      opts:[['I need this year filed','filing'],['I want proactive planning','planning'],["We're behind on filings",'behind'],['Multiple entities or states','multi_entity']] },
-    rd_credits: { title:'Have you claimed <span class="hl">R&amp;D credits</span> before?', sub:"",
-      opts:[['Never','never'],['Once or twice','once_or_twice'],['Every year','every_year'],['Not sure if we qualify','unsure']] },
-    cfo: { title:'What\'s driving the need for <span class="hl">CFO support</span>?', sub:"",
-      opts:[['Planning an expansion or big purchase','expansion'],['Clearer cash flow visibility','cash_flow'],['Reliable reporting for partners or lenders','reporting'],['The practice is growing fast','growing']] },
-    everything: { title:'What\'s your biggest <span class="hl">financial pain point</span> right now?', sub:"",
-      opts:[['The books are a mess','messy_books'],['Tax surprises','tax_surprises'],['No clear picture of the numbers','no_visibility'],['Growing faster than our systems','growing_fast'],['Something else','something_else']] },
-    not_sure: { title:'What would you most like to <span class="hl">improve</span>?', sub:"",
-      opts:[['Spend less time managing the finances','less_time'],['Feel more confident in the monthly numbers','confident_numbers'],['Avoid tax surprises','tax_surprises'],['Bring everything under one team','one_team']] }
+  // FOCUS: personalizes the "Your meeting will focus on X" line on s-book, keyed by the Q1 pain-point pick.
+  var FOCUS = {
+    late:"closing your books faster so reports are ready when you need them",
+    inconsistent:"getting the monthly numbers to reliably reconcile and make sense",
+    profit:"building real profitability visibility by location and service line",
+    scattered:"pulling everything into one clean, reliable system",
+    other:"building visibility across books, tax, and reporting"
   };
 
-  var FOCUS = {
-    bookkeeping:{myself:"turning manual books into a reliable monthly close",outside_firm:"reviewing your current firm's output and where the books can improve",in_house:"adding review, controls, and reporting around your in-house bookkeeping",behind:"cleanup first, then reliable monthly bookkeeping"},
-    taxes:{filing:"getting this year filed cleanly and on time",planning:"tax planning opportunities before they become deadline problems",behind:"catching up on filings and reducing deadline risk",multi_entity:"mapping entity and state complexity and reducing filing risk"},
-    rd_credits:{never:"first-time R&D credit eligibility and potential recovery",once_or_twice:"reviewing prior R&D credit claims and improvement areas",every_year:"making the annual R&D credit process cleaner and better supported",unsure:"checking R&D eligibility from the work your practice already does"},
-    cfo:{expansion:"the numbers you need to plan an expansion or major purchase with confidence",cash_flow:"clear cash flow visibility for the practice",reporting:"reporting your partners and lenders can rely on, every month",growing:"finance operations that keep up as the practice grows"},
-    everything:{messy_books:"cleaning up the books before layering tax and CFO support",tax_surprises:"connecting books and tax planning to avoid surprises",no_visibility:"building visibility across books, tax, and reporting",growing_fast:"building a finance system that can support fast growth",something_else:"building visibility across books, tax, and reporting"},
-    not_sure:{less_time:"taking the most time-consuming financial work off your plate first",confident_numbers:"getting the monthly numbers reliable enough to act on",tax_surprises:"connecting books and tax planning so year-end stops surprising you",one_team:"bringing bookkeeping, taxes, and reporting under one coordinated team"}
+  // DIAG: the score screen's "what's driving this" cards, keyed by any negative-point answer tag.
+  var DIAG = {
+    late:        {tx:'Reports always late', sub:'By the time numbers land, the month is already over.'},
+    inconsistent:{tx:'Numbers don\u2019t add up', sub:'What you see and what\u2019s actually true don\u2019t match.'},
+    profit:      {tx:'No clear profitability view', sub:'You can\u2019t see what\u2019s actually making money and what isn\u2019t.'},
+    scattered:   {tx:'No single source of truth', sub:'Numbers live in spreadsheets and systems that don\u2019t talk to each other.'},
+    other:       {tx:'Something specific is off', sub:'You flagged a gap we didn\u2019t list \u2014 worth a closer look.'},
+    loc4:        {tx:'Multi-location complexity', sub:'4+ locations multiplies every consolidation problem above.'},
+    behind2:     {tx:'Books are 2+ months stale', sub:'Decisions right now are based on numbers from months ago.'},
+    behind1:     {tx:'Books run 1\u20132 months behind', sub:'Close, but still too slow to catch problems early.'}
   };
 
   function track(name, props){
@@ -665,54 +828,146 @@ window.addEventListener('load', function () {
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push(Object.assign({event:name}, props)); } catch(e){}
     try { if (window.__intro) window.__intro.onTrack(name, props); } catch(e){}
   }
-  function show(id, step){
+  // Hash routing (added 2026-11-27, Erez): URL now changes per step (#q1, #score, #email, ...)
+  // so there's URL-level visibility into where a visitor is, AND the browser back button steps
+  // backward through the funnel instead of immediately leaving the page. 'evaluating' is excluded
+  // on purpose -- it's a ~1-2s transient loading screen, not a destination worth a history entry.
+  var STEP_TO_ID = {q1:'s-q1', q2:'s-q2', q3:'s-q3', email:'s-email', phone:'s-phone', ready:'s-ready', book:'s-book'};
+  var NAVIGABLE_STEP = {q1:1, q2:1, q3:1, email:1, phone:1, ready:1, book:1};
+  var historyStarted = false;
+
+  function show(id, step, fromHistory){
     var cur = document.querySelector('.screen.active');
     if (cur) cur.classList.remove('active');
     document.getElementById(id).classList.add('active');
     window.scrollTo(0,0);
+    var header = document.getElementById('quizHeader');
+    if (header) header.hidden = (step === 'evaluating' || step === 'ready' || step === 'book');
     track('z:page_view', { step: step });
-  }
-  function bindOpts(containerId, picks, onPick){
-    var grp = document.getElementById(containerId);
-    grp.querySelectorAll('.opt').forEach(function(btn){
-      btn.onclick = function(){
-        grp.querySelectorAll('.opt').forEach(function(b){b.classList.remove('sel');});
-        btn.classList.add('sel');
-        onPick(btn.getAttribute('data-k'), btn.textContent.trim());
-      };
-    });
+    if (!fromHistory && NAVIGABLE_STEP[step]) {
+      try {
+        if (!historyStarted) { history.replaceState({step: step}, '', '#' + step); historyStarted = true; }
+        else if (location.hash !== '#' + step) { history.pushState({step: step}, '', '#' + step); }
+      } catch (e) {}
+    }
   }
 
-  bindOpts('opts-service', null, function(k, label){
-    answers.service = k;
-    track('z:answer', { step:'service', value:k, label:label });
-    renderSituation(k);
-    setTimeout(function(){ show('s-situation','situation'); }, 180);
+  window.addEventListener('popstate', function(){
+    var step = (location.hash || '').replace('#', '') || 'q1';
+    var id = STEP_TO_ID[step];
+    if (id && document.getElementById(id)) {
+      setQuizProgress(step);
+      show(id, step, true);
+    }
   });
 
-  function renderSituation(serviceKey){
-    var def = SITUATIONS[serviceKey];
-    document.getElementById('sit-q').innerHTML = def.title;
-    var subEl = document.getElementById('sit-sub');
-    subEl.textContent = def.sub; subEl.style.display = def.sub ? '' : 'none';
-    var wrap = document.getElementById('opts-situation');
-    wrap.innerHTML = def.opts.map(function(o){ return '<button class="opt" data-k="'+o[1]+'">'+o[0]+'</button>'; }).join('');
-    bindOpts('opts-situation', null, function(k, label){
-      answers.situation = k;
-      track('z:answer', { step:'situation', value:k, label:label });
-      setTimeout(function(){ show('s-phone','phone'); }, 180);
-    });
+  // ---- quiz progress bar + step label (shared header, hidden once s-eval/s-book take over in show()) ----
+  var QUIZ_PROGRESS = {q1:14, q2:40, q3:65, email:90, phone:98};
+  var QUIZ_STEP_TEXT = {
+    q1:'Question 1 of 3 \u00b7 then your score', q2:'Question 2 of 3 \u00b7 then your score',
+    q3:'Question 3 of 3 \u00b7 last one!', email:'Almost there \u2014 enter your email for your score',
+    phone:'Last step'
+  };
+  function setQuizProgress(step){
+    var bar = document.getElementById('quiz-bar'), label = document.getElementById('quiz-step-label');
+    if (bar) bar.style.width = (QUIZ_PROGRESS[step]||100) + '%';
+    if (label) label.textContent = QUIZ_STEP_TEXT[step]||'';
   }
 
-  (function(){
-    var seg = new URLSearchParams(qs).get('segment');
-    if (seg) {
-      var rows = seg.split('|').slice(0,2).map(function(s,i){
-        var t = s.trim(); return i===1 ? '<span class="g">'+t+'</span>' : t;
+  // ---- Q1/Q2/Q3: tally a 0-100 score as the visitor answers, same pick used for FOCUS + DIAG ----
+  // answerPts tracks each step's CURRENT contribution to quizScore, so re-answering a question
+  // (reachable now via the back button -- see hash routing above) replaces the old points instead
+  // of stacking on top of them. Without this, going back to q1 and picking a different answer
+  // would silently double-count both the old and new pts in quizScore.
+  var quizScore = 100, quizPicks = [], finalScore = 0, answerPts = {};
+  function bindQuiz(containerId, step, nextId, nextStep, afterPick){
+    document.getElementById(containerId).querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var pts = parseInt(btn.getAttribute('data-pts'), 10) || 0;
+        var k = btn.getAttribute('data-k'), label = btn.textContent.trim();
+        quizScore -= (answerPts[step] || 0); quizScore += pts; answerPts[step] = pts;
+        quizPicks = quizPicks.filter(function(p){ return p.step !== step; });
+        quizPicks.push({tag:k, pts:pts, step:step});
+        answers[step] = k;
+        track('z:answer', { step: step, value: k, label: label });
+        if (afterPick) afterPick();
+        setQuizProgress(nextStep);
+        show(nextId, nextStep);
       });
-      document.getElementById('seg-head-wrap').innerHTML = '<h1 class="seg-head">'+rows.join('<br>')+'</h1>';
+    });
+  }
+  bindQuiz('opts-q1', 'q1', 's-q2', 'q2');
+  bindQuiz('opts-q2', 'q2', 's-q3', 'q3');
+  // q3 doesn't use bindQuiz's immediate-transition pattern because it needs the answerPts/quizPicks
+  // bookkeeping below (lets q3 be re-answered via the back button without double-counting score).
+  // 2026-11-29 (Tomer/Erez): q3 now goes straight to email, BEFORE the "evaluating"/score-calc
+  // loading screen and the score reveal -- both moved to after phone, see submitPhone() below --
+  // so the rank is gated behind email capture instead of being computed and shown here for free.
+  document.getElementById('opts-q3').querySelectorAll('.opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pts = parseInt(btn.getAttribute('data-pts'), 10) || 0;
+      var k = btn.getAttribute('data-k'), label = btn.textContent.trim();
+      quizScore -= (answerPts.q3 || 0); quizScore += pts; answerPts.q3 = pts;
+      quizPicks = quizPicks.filter(function(p){ return p.step !== 'q3'; });
+      quizPicks.push({tag:k, pts:pts, step:'q3'});
+      answers.q3 = k;
+      track('z:answer', { step: 'q3', value: k, label: label });
+      setQuizProgress('email');
+      show('s-email', 'email');
+    });
+  });
+
+  function renderScore(){
+    // Capped at 77 (Erez, 2026-11-27): keeps every visitor at or below the "Mostly clear" (78+)
+    // threshold, so nobody ever gets told they're basically fine -- there's always a reason to book.
+    var score = Math.max(20, Math.min(77, quizScore));
+    finalScore = score;
+    var num = document.getElementById('scoreNum');
+    var fill = document.getElementById('gaugeFill');
+    var pill = document.getElementById('verdictPill');
+    var title = document.getElementById('scoreTitle');
+    var list = document.getElementById('dragList');
+
+    var zone;
+    if (score >= 78) { zone = {c:'var(--green-tx)', bg:'var(--green-bg)', label:'Mostly clear', verdict:'You\u2019re in good shape \u2014 let\u2019s see if there\u2019s an even cleaner setup waiting.'}; }
+    else if (score >= 45) { zone = {c:'var(--amber)', bg:'var(--amber-bg)', label:'Real gaps', verdict:'There are real blind spots worth fixing before they compound.'}; }
+    else { zone = {c:'var(--red)', bg:'var(--red-bg)', label:'High fog', verdict:'Your numbers are foggier than they should be \u2014 worth a fast fix.'}; }
+
+    pill.style.background = zone.bg; pill.style.color = zone.c;
+    pill.textContent = zone.label;
+    title.textContent = zone.verdict;
+    fill.style.stroke = zone.c;
+
+    // Circle fill and number count up together, driven by the same per-frame p -- previously the
+    // circle jumped to its final value in one frame and relied on a separate 1.1s CSS transition
+    // to animate it, which ran on its own timing/easing out of sync with the number's 900ms count.
+    var circumference = 2 * Math.PI * 50;
+    var dur = 900, t0 = null;
+    function tick(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0)/dur);
+      var shown = p * score;
+      num.textContent = Math.round(shown);
+      var dash = (shown/100) * circumference;
+      fill.style.strokeDasharray = dash.toFixed(1) + ' ' + circumference.toFixed(1);
+      if (p < 1) requestAnimationFrame(tick);
     }
-  })();
+    requestAnimationFrame(tick);
+
+    // the 2 answers that hurt the score MOST (by actual point impact), not just the first 2 answered
+    list.innerHTML = '';
+    quizPicks.filter(function(p){ return DIAG[p.tag] && p.pts < 0; })
+      .sort(function(a,b){ return a.pts - b.pts; })
+      .slice(0, 2)
+      .forEach(function(p){
+        var d = DIAG[p.tag];
+        var row = document.createElement('div');
+        row.className = 'drag-item';
+        row.innerHTML = '<span class="ic">!</span><div class="tx">'+d.tx+'<small>'+d.sub+'</small></div>';
+        list.appendChild(row);
+      });
+  }
+
   document.querySelectorAll('.testi').forEach(function(testi){
     var track = testi.querySelector('.testi-track'), dotsWrap = testi.querySelector('.testi-dots');
     if (!track || !dotsWrap || track.dataset.sliderInit) return;
@@ -728,6 +983,7 @@ window.addEventListener('load', function () {
     }
     setInterval(function(){ go((i+1) % n); }, 4500);
   });
+
   var emailInput = document.getElementById('email');
   var emailErr = document.getElementById('email-err');
   try { var preEmail = new URLSearchParams(qs).get('email'); if (preEmail) emailInput.value = preEmail; } catch(e){}
@@ -738,7 +994,8 @@ window.addEventListener('load', function () {
     answers.email = v;
     try { if (window.posthog) posthog.identify(v, { email: v }); } catch(e){}
     track('z:email_captured', { email: v });
-    show('s-service','service');
+    setQuizProgress('phone');
+    show('s-phone','phone');
   }
   document.getElementById('email-continue').addEventListener('click', submitEmail);
   emailInput.addEventListener('keydown', function(e){ if(e.key==='Enter') submitEmail(); });
@@ -751,15 +1008,29 @@ window.addEventListener('load', function () {
     phoneErr.style.display='none';
     answers.phone = v;
     track('z:answer', { step:'phone', value:v, label:v });
-    runEval();
+    // 2026-11-29 (Tomer/Erez): the score-calc/"evaluating" step and renderScore() now run HERE,
+    // after phone, instead of right after q3 -- renderScore() populates the gauge/verdict/drag-list
+    // markup that lives inside s-ready itself (merged with the CEO-scheduling content), so the rank
+    // and the booking CTA show together on one screen.
+    runEval(function(){
+      renderScore();
+      setQuizProgress('ready');
+      show('s-ready', 'ready');
+    });
   }
   document.getElementById('phone-continue').addEventListener('click', submitPhone);
   phoneInput.addEventListener('keydown', function(e){ if(e.key==='Enter') submitPhone(); });
+  document.getElementById('toBookBtn').addEventListener('click', gotoBook);
 
-  function runEval(){
-    show('s-eval','evaluating');
+  // Preloads the Google Calendar iframe in the background as early as possible (fires from
+  // runEval(), now called after phone per the 2026-11-29 reorder -- was after q3 before that) so
+  // it's already warm by the time the visitor reaches s-book -- guarded by dataset.preloaded so it
+  // only ever fires once.
+  function preloadCalendar(){
+    var f = document.getElementById('gcal');
+    if (!f || f.dataset.preloaded) return;
+    f.dataset.preloaded = '1';
     try {
-      var f = document.getElementById('gcal');
       var src = f.getAttribute('data-src');
       if (qs) src += (src.indexOf('?')>-1?'&':'?') + qs.replace(/^\?/,'');
       var ld = document.getElementById('bk-loader');
@@ -768,24 +1039,29 @@ window.addEventListener('load', function () {
       setTimeout(hideLoader, 12000);
       f.src = src;
     } catch(e){}
+  }
+
+  function runEval(onDone){
+    show('s-eval','evaluating');
+    preloadCalendar();
     var bar = document.getElementById('eval-bar'), pct = document.getElementById('eval-pct');
     var p = 0;
     var t = setInterval(function(){
       p += Math.max(2, Math.round((100-p)*0.12));
-      if (p >= 100) { p = 100; clearInterval(t); setTimeout(gotoBook, 1500); }
+      if (p >= 100) { p = 100; clearInterval(t); setTimeout(onDone, 1500); }
       bar.style.width = p+'%'; pct.textContent = p+'%';
     }, 90);
   }
 
   function gotoBook(){
-    var focus = (FOCUS[answers.service] && FOCUS[answers.service][answers.situation]) || 'building visibility across books, tax, and reporting';
-    document.getElementById('focus-text').textContent = focus;
+    preloadCalendar(); // no-op fallback if submitPhone's runEval already warmed it up
     show('s-book','book');
     track('z:calendar_view', {});
     setTimeout(function(){ track('z:booked_heuristic_fired', {}); }, 8000);
   }
 
-  show('s-welcome','welcome');
+  setQuizProgress('q1');
+  show('s-q1','q1');
 })();
 </script>
 </body>
