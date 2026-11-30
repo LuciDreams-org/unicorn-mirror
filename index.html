@@ -107,10 +107,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      not third-party, in every browser's cookie model; verified live (2026-11-29) that the session
      cookie persists and the funnel advances correctly inside the iframe.
      "Having trouble? Continue in a new tab" fallback link REMOVED 2026-11-29 (Tomer/Erez) -- was
-     an escape hatch for the cookie risk above, no longer needed now that risk is resolved. -->
+     an escape hatch for the cookie risk above, no longer needed now that risk is resolved.
+     2026-11-30: dest moved zc/382 -> zf/2982. zc/382 ALSO resolves to funnel 3138, so the earlier
+     swap never actually moved traffic off the broken funnel -- confirmed live (Erez) 0 of 8 real
+     FB-ad visitors who reached zf/3138/welcome produced any ingest event. Funnel 2982 is a
+     known-working funnel (verified 2026-11-18, still in zellify-ingest's allowlist). Revert once
+     Zellify confirms 3138's event_ingest permanent_rejection bug is fixed. Asana 1221036829978075. -->
 <noscript>
   <p style="text-align:center;padding:40px 20px;font-family:sans-serif">
-    <a href="https://contact.lucid.now/zc/382">Continue to Lucid &rarr;</a>
+    <a href="https://contact.lucid.now/zf/2982">Continue to Lucid &rarr;</a>
   </p>
 </noscript>
 <div id="zf-wrap">
@@ -120,7 +125,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 (function(){
   function cookie(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
-  var dest = 'https://contact.lucid.now/zc/382';
+  var dest = 'https://contact.lucid.now/zf/2982';
   var qs = new URLSearchParams(location.search);
   if (!qs.has('cta')) qs.set('cta', 'HomepageIframe');
   var fbclid = qs.get('fbclid') || '';

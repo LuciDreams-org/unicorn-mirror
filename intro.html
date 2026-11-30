@@ -443,17 +443,24 @@ window.addEventListener('load', function () {
 </script>
 
 
-<!-- 2026-11-30 (Erez): /intro now embeds the Zellify funnel inline via iframe, same zc/382
+<!-- 2026-11-30 (Erez): /intro now embeds the Zellify funnel inline via iframe, same
      destination as the homepage iframe added 2026-11-29 (see index.html's comment for the full
      same-site-cookie rationale) -- replacing the native "Financial Clarity Score quiz" / funnel
      9001 page. Old quiz backed up byte-identical at intro-old.html (unlinked, overwrites the
      pre-quiz 2026-11-26 backup -- that version is still recoverable via git history if ever
      needed). Same UTM/fbclid/fbc/fbp/referrer forwarding as the homepage; cta defaults to
      'IntroIframe' (vs homepage's 'HomepageIframe') so the two can be told apart downstream.
-     GTM noscript + the deferred Reddit/Hotjar pixels above are untouched. -->
+     GTM noscript + the deferred Reddit/Hotjar pixels above are untouched.
+     2026-11-30 (same day, later): dest moved zc/382 -> zf/2982. zc/382 resolves to funnel 3138,
+     which has a Zellify-side event_ingest permanent_rejection bug (reported to Zellify support
+     2026-11-29, never confirmed fixed) -- confirmed live (Erez) that 0 of 8 real FB-ad visitors
+     who reached contact.lucid.now/zf/3138/welcome produced any ingest event. Funnel 2982 is a
+     known-working funnel (verified 2026-11-18, still in zellify-ingest's WRITE_KEYS/KNOWN_FUNNELS
+     allowlist). Revert to zc/382 only once Zellify confirms 3138's bug is fixed. Asana
+     1221036829978075. -->
 <noscript>
   <p style="text-align:center;padding:40px 20px;font-family:sans-serif">
-    <a href="https://contact.lucid.now/zc/382">Continue to Lucid &rarr;</a>
+    <a href="https://contact.lucid.now/zf/2982">Continue to Lucid &rarr;</a>
   </p>
 </noscript>
 <style>
@@ -468,7 +475,7 @@ window.addEventListener('load', function () {
 <script>
 (function(){
   function cookie(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
-  var dest = 'https://contact.lucid.now/zc/382';
+  var dest = 'https://contact.lucid.now/zf/2982';
   var qs = new URLSearchParams(location.search);
   if (!qs.has('cta')) qs.set('cta', 'IntroIframe');
   var fbclid = qs.get('fbclid') || '';
