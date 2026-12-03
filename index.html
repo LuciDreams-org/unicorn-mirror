@@ -130,6 +130,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function cookie(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
   var dest = window.ZELLIFY_DEST || 'https://contact.lucid.now/zc/382';
   var qs = new URLSearchParams(location.search);
+  // First-touch cookie fallback (added 2026-12-03): fills in any utm/click-id param missing
+  // from the current URL with what was captured on this visitor's actual landing page, via
+  // zellify-dest.js's shared .lucid.now cookie. Never overwrites a param already present.
+  var ft = window.lucidFirstTouch ? window.lucidFirstTouch() : {};
+  Object.keys(ft).forEach(function (k) {
+    if (k === 'referrer' || k === 'landing_url' || k === 'ts') return;
+    if (!qs.has(k) && ft[k]) qs.set(k, ft[k]);
+  });
   if (!qs.has('cta')) qs.set('cta', 'HomepageIframe');
   var fbclid = qs.get('fbclid') || '';
   var fbc = cookie('_fbc') || (fbclid ? ('fb.1.' + Date.now() + '.' + fbclid) : '');
